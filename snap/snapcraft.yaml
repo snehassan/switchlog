@@ -1,0 +1,20 @@
+name: switchlog
+base: core24
+version: '0.2.0'
+summary: Save and resume context snapshots when you switch tasks
+description: |
+  switchlog helps developers recover from context switching. Before you
+  switch tasks, save a snapshot of what you were doing and your next step.
+  Later, resume from it.
+license: Apache-2.0
+grade: devel
+confinement: strict
+
+parts:
+  switchlog:
+    plugin: python
+    source: .
+
+apps:
+  switchlog:
+    command: bin/switchlog
