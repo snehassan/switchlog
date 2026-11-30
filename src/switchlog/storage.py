@@ -82,4 +82,6 @@ def delete(conn: sqlite3.Connection, snapshot_id: int) -> bool:
     cur = conn.execute("DELETE FROM snapshots WHERE id = ?", (snapshot_id,))
     conn.commit()
     return cur.rowcount > 0
-
+def has_uuid(conn: sqlite3.Connection, uuid: str) -> bool:
+    row = conn.execute("SELECT 1 FROM snapshots WHERE uuid = ?", (uuid,)).fetchone()
+    return row is not None

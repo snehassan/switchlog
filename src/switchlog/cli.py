@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import storage
+from . import storage, sync
 from .models import Snapshot
 
 
@@ -61,7 +61,18 @@ def cmd_delete(args: argparse.Namespace, conn) -> int:
         return 0
     print(f"No snapshot with ID {args.id}.", file=sys.stderr)
     return 1
-
+def cmd_sync(args: argparse.Namespace, conn) -> int:
+    try:
+        if args.direction == "push":
+            created, existing = sync.push(conn)
+            print(f"Pushed {created} new snapshot(s); {existing} already on the server.")
+        else:
+            added = sync.pull(conn)
+            print(f"Pulled {added} new snapshot(s).")
+    except sync.SyncError as err:
+        print(f"Sync failed: {err}", file=sys.stderr)
+        return 1
+    return 0
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="switchlog", description="Save and resume context snapshots."
@@ -88,6 +99,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("delete", help="Delete a snapshot.")
     p.add_argument("id", type=int, help="Snapshot ID.")
     p.set_defaults(func=cmd_delete)
+    p = sub.add_parser("sync", help="Push to or pull from a sync server.")
+    p.add_argument("direction", choices=["push", "pull"], help="Push local snapshots or pull new ones.")
+    p.set_defaults(func=cmd_sync)
     return parser
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
